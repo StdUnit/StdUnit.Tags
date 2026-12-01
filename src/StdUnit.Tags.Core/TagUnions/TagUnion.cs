@@ -1,4 +1,6 @@
-﻿namespace StdUnit.Tags;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace StdUnit.Tags;
 
 
 /// <summary>
@@ -94,6 +96,74 @@ public abstract record TagUnion
             tagcbnt => new TagUnit(tagcbnt[tagName]),
             taggrp => taggrp[tagName]
             );
+    }
+
+
+    /// <summary>
+    /// 尝试获取指定名称的直接子节点，如果存在则返回true，并通过参数返回子节点；
+    /// 否则返回false。
+    /// </summary>
+    /// <param name="tagName"></param>
+    /// <param name="tu"></param>
+    /// <returns></returns>
+    public bool TryGetChild(string tagName, [NotNullWhen(true)] out TagUnion? tu)
+    {
+        if (string.IsNullOrEmpty(tagName))
+        {
+            tu = null;
+            return false;
+        }
+
+        switch (this)
+        {
+            case TagUnit:
+                tu = null;
+                return false;
+
+            case TagCbnt cbntUnion:
+                if (!cbntUnion.Value.TryGetChild(tagName, out var cbntor))
+                {
+                    tu = null;
+                    return false;
+                }
+
+                tu = new TagUnit(cbntor);
+                return true;
+
+            case TagGrp grpUnion:
+                return grpUnion.Value.TryGetChild(tagName, out tu);
+
+            default:
+                throw new NotImplementedException($"unknown types: {this.GetType()}");
+        }
+    }
+
+    /// <summary>
+    /// 尝试以路径获取子孙节点，例如：<c>tagGrp1/tagGrp2/tagCbnt1</c>。<br/>
+    /// 如果路径为空、格式无效或节点不存在，则返回 false。
+    /// </summary>
+    public bool TryGetDescendant(string path, [NotNullWhen(true)] out TagUnion? tu)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            tu = null;
+            return false;
+        }
+
+        var current = this;
+        foreach (var segment in path.Split('/'))
+        {
+            if (!current.TryGetChild(segment, out var child))
+            {
+                tu = null;
+                return false;
+            }
+
+            current = child;
+        }
+
+        tu = current;
+        return true;
     }
     #endregion
 }

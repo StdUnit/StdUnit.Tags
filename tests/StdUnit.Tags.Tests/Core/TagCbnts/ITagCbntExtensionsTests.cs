@@ -31,6 +31,43 @@ public class ITagCbntExtensionsTests
 
     #endregion
 
+    #region TryGetChild
+
+    [Fact]
+    public void TryGetChild_WithExistingChild_ReturnsChild()
+    {
+        var cbnt = new TestByteTagCbnt(new TagCbntDescriptor { Name = "g" });
+        var descriptor = new TagDescriptor
+        {
+            TagName = "t1",
+            RawAddress = "0",
+            TagKind = BuiltinTagKinds.BYTE,
+            TagSize = 1,
+        };
+        var child = new S7ByteTagCbntor(descriptor, cbnt, 0);
+        cbnt.Children.Add("t1", child);
+
+        var found = cbnt.TryGetChild("t1", out var result);
+
+        Assert.True(found);
+        Assert.Same(child, result);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("missing")]
+    public void TryGetChild_WithInvalidName_ReturnsFalseAndNull(string tagName)
+    {
+        var cbnt = new TestByteTagCbnt(new TagCbntDescriptor { Name = "g" });
+
+        var found = cbnt.TryGetChild(tagName, out var result);
+
+        Assert.False(found);
+        Assert.Null(result);
+    }
+
+    #endregion
+
     #region SelectTag
 
     [Fact]

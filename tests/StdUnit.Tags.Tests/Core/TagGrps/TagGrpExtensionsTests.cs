@@ -4,6 +4,76 @@ namespace StdUnit.Tags.Tests.Core.TagGrps;
 
 public class TagGrpExtensionsTests
 {
+    #region TryGetChild / TryGetDescendant
+
+    [Fact]
+    public void TryGetChild_WithExistingChild_ReturnsUnion()
+    {
+        var grp = new TagGrp(new TagGrpDescriptor { Name = "root" }, channel: null);
+        var child = new TagGrp(new TagGrpDescriptor { Name = "child" }, channel: null);
+        grp.AddTag(child);
+
+        var found = grp.TryGetChild("child", out var result);
+
+        Assert.True(found);
+        Assert.Same(child, result!.AsTagGrp());
+    }
+
+    [Fact]
+    public void TryGetChild_WithMissingChild_ReturnsFalseAndNull()
+    {
+        var grp = new TagGrp(new TagGrpDescriptor { Name = "root" }, channel: null);
+
+        var found = grp.TryGetChild("missing", out var result);
+
+        Assert.False(found);
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void TryGetDescendant_WithExistingPath_ReturnsDeepChild()
+    {
+        var root = new TagGrp(new TagGrpDescriptor { Name = "root" }, channel: null);
+        var child = new TagGrp(new TagGrpDescriptor { Name = "child" }, channel: null);
+        var grandchild = new TagGrp(new TagGrpDescriptor { Name = "grandchild" }, channel: null);
+        root.AddTag(child);
+        child.AddTag(grandchild);
+
+        var found = root.TryGetDescendant("child/grandchild", out var result);
+
+        Assert.True(found);
+        Assert.Same(grandchild, result!.AsTagGrp());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("missing")]
+    [InlineData("child/missing")]
+    [InlineData("child/")]
+    public void TryGetDescendant_WithInvalidPath_ReturnsFalseAndNull(string path)
+    {
+        var root = new TagGrp(new TagGrpDescriptor { Name = "root" }, channel: null);
+        root.AddTag(new TagGrp(new TagGrpDescriptor { Name = "child" }, channel: null));
+
+        var found = root.TryGetDescendant(path, out var result);
+
+        Assert.False(found);
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void TryGetDescendant_WithNullPath_ReturnsFalseAndNull()
+    {
+        var root = new TagGrp(new TagGrpDescriptor { Name = "root" }, channel: null);
+
+        var found = root.TryGetDescendant(null!, out var result);
+
+        Assert.False(found);
+        Assert.Null(result);
+    }
+
+    #endregion
+
     #region SearchScanInterval
 
     [Fact]

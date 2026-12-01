@@ -1,4 +1,6 @@
-﻿namespace StdUnit.Tags;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace StdUnit.Tags;
 
 /// <summary>
 /// extensions for <see cref="ITagCbnt"/>
@@ -9,6 +11,26 @@ public static class ITagCbntExtensions
     /// 获取测点组合的名称
     /// </summary>
     public static string TagName(this ITagCbnt tagcbnt) => tagcbnt.Descriptor.Name;
+
+
+    /// <summary>
+    /// 尝试获取指定名称的子测点，如果存在则返回true，并通过参数返回子测点；否则返回false。
+    /// </summary>
+    /// <returns></returns>
+    public static bool TryGetChild(this ITagCbnt cbnt, string tagName, [NotNullWhen(true)] out ITagCbntor? child)
+    {
+        if (string.IsNullOrEmpty(tagName) ||
+            !cbnt.Children.TryGetValue(tagName, out var cbntor) ||
+            cbntor is null)
+        {
+            child = null;
+            return false;
+        }
+
+        child = cbntor;
+        return true;
+    }
+
 
     /// <summary>
     /// 获取子测点。如果指定的测点名不存在，则抛出异常
