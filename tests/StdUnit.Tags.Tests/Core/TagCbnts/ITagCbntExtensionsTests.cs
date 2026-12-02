@@ -66,6 +66,17 @@ public class ITagCbntExtensionsTests
         Assert.Null(result);
     }
 
+    [Fact]
+    public void TryGetChild_OnCbnt_MissingChild_ReturnsFalseAndNull()
+    {
+        var cbnt = new TestByteTagCbnt(new TagCbntDescriptor { Name = "cbnt" });
+        var union = new TagUnion.TagCbnt(cbnt);          // 空组合，不放子节点
+
+        var found = union.TryGetChild("missing", out var result);
+
+        Assert.False(found);
+        Assert.Null(result);
+    }
     #endregion
 
     #region SelectTag
