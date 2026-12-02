@@ -1,5 +1,4 @@
-﻿
-
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace StdUnit.Tags;
@@ -56,6 +55,60 @@ public static class ITagGrpExtensions
         var tagunion = grp.Descendant(path);
         return tagunion.AsTagGrp();
     }
+
+    /// <summary>
+    /// 尝试获取子节点
+    /// </summary>
+    /// <param name="grp"></param>
+    /// <param name="tagName"></param>
+    /// <param name="tu"></param>
+    /// <returns></returns>
+    public static bool TryGetChild(this ITagGrp grp, string tagName, [NotNullWhen(true)] out TagUnion? tu)
+    {
+        if (!string.IsNullOrEmpty(tagName) &&
+            grp.Children.TryGetValue(tagName, out var child) &&
+            child is not null)
+        {
+            tu = child;
+            return true;
+        }
+
+        tu = null;
+        return false;
+    }
+
+    /// <summary>
+    /// 尝试以路径获取子孙节点，例如：<c>tagGrp1/tagGrp2/tagCbnt1</c>。<br/>
+    /// 如果路径为空、格式无效或节点不存在，则返回 false。
+    /// </summary>
+    public static bool TryGetDescendant(this ITagGrp grp, string path, [NotNullWhen(true)] out TagUnion? tu)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            tu = null;
+            return false;
+        }
+
+        var segments = path.Split('/');
+        if (!grp.TryGetChild(segments[0], out var tagunion))
+        {
+            tu = null;
+            return false;
+        }
+
+        for (var idx = 1; idx < segments.Length; idx++)
+        {
+            if (!tagunion.TryGetChild(segments[idx], out tagunion))
+            {
+                tu = null;
+                return false;
+            }
+        }
+
+        tu = tagunion;
+        return true;
+    }
+
     #endregion
 
     #region
